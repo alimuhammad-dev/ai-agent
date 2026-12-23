@@ -2,11 +2,12 @@ import { useState } from 'react'
 
 // Sends one message to our own server, which runs the agent. The server streams
 // back one JSON event per line, and we pass each one to onEvent as it arrives.
-async function askAgent(message, onEvent) {
+// history is the conversation so far, so the agent can remember it.
+async function askAgent(message, history, onEvent) {
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
   })
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
@@ -56,11 +57,16 @@ export default function App() {
     const message = draft.trim()
     if (!message || waiting) return
 
+    // Only what was said goes in the history: not tool lines or errors.
+    const history = messages
+      .filter((m) => m.role === 'user' || m.role === 'agent')
+      .map(({ role, text }) => ({ role, text }))
+
     addMessage('user', message)
     setDraft('')
     setWaiting(true)
     try {
-      await askAgent(message, handleEvent)
+      await askAgent(message, history, handleEvent)
     } catch (error) {
       addMessage('error', error.message)
     } finally {
