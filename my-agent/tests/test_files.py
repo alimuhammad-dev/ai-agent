@@ -2,8 +2,12 @@ import os
 
 import pytest
 
-from agent.execute_tool import execute_tool
+from agent.execute_tool import execute_tool as ask_and_execute
 from agent.tools import files
+
+
+def execute_tool(name: str, args: dict) -> str:
+    return ask_and_execute(name, args, approve=lambda name, args: True)
 
 
 @pytest.fixture(autouse=True)
@@ -93,4 +97,5 @@ def test_cannot_leave_the_workspace(workspace, kind):
     assert "outside the workspace" in execute_tool("read_file", {"path": path})
     assert "outside the workspace" in execute_tool("write_file", {"path": path, "content": "x"})
     assert "outside the workspace" in execute_tool("append_file", {"path": path, "content": "x"})
+    assert "outside the workspace" in execute_tool("delete_file", {"path": path})
     assert secret.read_text(encoding="utf-8") == "the key"

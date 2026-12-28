@@ -81,6 +81,18 @@ def append_file(args: AppendFileArgs) -> str:
     return f"Added {len(args.content)} characters to {args.path}"
 
 
+class DeleteFileArgs(BaseModel):
+    path: str = Field(description="The file, relative to the workspace")
+
+
+def delete_file(args: DeleteFileArgs) -> str:
+    file = safe_path(args.path)
+    if not file.is_file():
+        return f"There is no file called {args.path}"
+    file.unlink()
+    return f"Deleted {args.path}"
+
+
 list_files_tool = Tool(
     name="list_files",
     description="List the files and folders in a folder of the workspace. Folders end with /",
@@ -103,6 +115,7 @@ write_file_tool = Tool(
     ),
     args=WriteFileArgs,
     execute=write_file,
+    needs_approval=True,
 )
 
 append_file_tool = Tool(
@@ -110,4 +123,13 @@ append_file_tool = Tool(
     description="Add text to the end of an existing text file in the workspace",
     args=AppendFileArgs,
     execute=append_file,
+    needs_approval=True,
+)
+
+delete_file_tool = Tool(
+    name="delete_file",
+    description="Delete one file in the workspace after the user approves. This can't be undone",
+    args=DeleteFileArgs,
+    execute=delete_file,
+    needs_approval=True,
 )

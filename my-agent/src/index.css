@@ -69,6 +69,49 @@ h1 {
   content: '⚙ ';
 }
 
+.approval {
+  align-self: flex-start;
+  width: min(100%, 34rem);
+  max-width: 100%;
+  border: 1px solid #d3ae73;
+  background: #fff8ed;
+}
+
+.approval h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.approval pre {
+  max-height: 14rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid #e7d9c4;
+  border-radius: 0.5rem;
+  background: #fff;
+  white-space: pre-wrap;
+}
+
+.approval p {
+  margin: 0.5rem 0 0;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.approval .deny {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.approval-error {
+  color: #9b1c1c;
+}
+
 .hint {
   margin: 0;
   color: #66635e;

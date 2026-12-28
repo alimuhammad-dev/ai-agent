@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Sends one message to our own server, which runs the agent. The server streams
 // back one JSON event per line, and we pass each one to onEvent as it arrives.
@@ -28,6 +28,62 @@ async function askAgent(message, history, onEvent) {
   }
 }
 
+function ApprovalCard({ approval }) {
+  const card = useRef(null)
+  const [submission, setSubmission] = useState('idle')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    card.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
+  async function sendApproval(approved) {
+    setSubmission('sending')
+    setError('')
+    try {
+      const response = await fetch(`/api/approvals/${approval.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ approved }),
+      })
+      if (response.status === 404) {
+        setSubmission('closed')
+        return
+      }
+      if (!response.ok) throw new Error()
+      setSubmission('submitted')
+    } catch {
+      setError('Could not send your decision. Try again.')
+      setSubmission('idle')
+    }
+  }
+
+  const status = {
+    allowed: 'Allowed',
+    denied: 'Denied',
+    expired: 'Expired without approval',
+    closed: 'Approval window closed',
+  }[approval.status] ?? (submission === 'closed' ? 'This approval is no longer pending.' : null)
+
+  return (
+    <section className="message approval" ref={card} aria-label="Tool approval">
+      <h2>Approve <code>{approval.name}</code>?</h2>
+      <pre>{JSON.stringify(approval.args, null, 2)}</pre>
+      {status ? <p>{status}</p> : (
+        <div className="approval-actions">
+          <button type="button" className="deny" disabled={submission !== 'idle'} onClick={() => sendApproval(false)}>
+            Deny
+          </button>
+          <button type="button" disabled={submission !== 'idle'} onClick={() => sendApproval(true)}>
+            Allow
+          </button>
+        </div>
+      )}
+      {!status && error && <p className="approval-error" role="alert">{error}</p>}
+    </section>
+  )
+}
+
 export default function App() {
   const [messages, setMessages] = useState([]) // what the page shows
   const [draft, setDraft] = useState('') // what is typed in the box
@@ -50,6 +106,14 @@ export default function App() {
     if (event.type === 'token') addText(event.text)
     if (event.type === 'tool_start') addMessage('tool', `Using ${event.name}`)
     if (event.type === 'error') addMessage('error', event.error)
+    if (event.type === 'approval') {
+      setMessages((current) => [...current, { ...event, role: 'approval', status: 'pending' }])
+    }
+    if (event.type === 'approval_resolved') {
+      setMessages((current) => current.map((message) =>
+        message.id === event.id ? { ...message, status: event.status } : message
+      ))
+    }
   }
 
   async function handleSubmit(event) {
@@ -70,11 +134,15 @@ export default function App() {
     } catch (error) {
       addMessage('error', error.message)
     } finally {
+      setMessages((current) => current.map((message) =>
+        message.status === 'pending' ? { ...message, status: 'closed' } : message
+      ))
       setWaiting(false)
     }
   }
 
   const writing = messages.at(-1)?.role === 'agent'
+  const approvalPending = messages.some((message) => message.status === 'pending')
 
   return (
     <main>
@@ -83,11 +151,13 @@ export default function App() {
       <div className="messages" aria-live="polite">
         {messages.length === 0 && <p className="hint">Send a message to start.</p>}
         {messages.map((message, index) => (
-          <p key={index} className={`message ${message.role}`}>
-            {message.text}
-          </p>
+          message.role === 'approval' ? <ApprovalCard key={message.id} approval={message} /> : (
+            <p key={index} className={`message ${message.role}`}>
+              {message.text}
+            </p>
+          )
         ))}
-        {waiting && !writing && <p className="hint">Waiting for the model…</p>}
+        {waiting && !writing && !approvalPending && <p className="hint">Waiting for the model…</p>}
       </div>
 
       <form onSubmit={handleSubmit}>

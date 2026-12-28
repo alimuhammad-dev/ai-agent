@@ -8,19 +8,14 @@ from agent.tools import TOOLS
 from agent.tools.tool import Tool
 
 
-class PathArgs(BaseModel):
-    path: str = Field(description="The path of the file or folder")
-
-
 class RunCommandArgs(BaseModel):
     command: str = Field(description="The shell command to run")
 
 
-# Use the live tool schemas with mocked execution. Delete and shell tools
-# exist only in the evals, so they still need their own schemas.
+# Use the live tool schemas with mocked execution. The shell tool only exists
+# in the evals, so it still needs its own schema.
 TOOL_DEFINITIONS: dict[str, tuple[str, type[BaseModel]]] = {
     **{tool.name: (tool.description, tool.args) for tool in TOOLS.values()},
-    "delete_file": ("Delete a file", PathArgs),
     "run_command": ("Run a shell command and return its output", RunCommandArgs),
 }
 
