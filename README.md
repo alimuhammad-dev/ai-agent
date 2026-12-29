@@ -6,13 +6,15 @@ The code for week 8 of the FDE Program. We build an AI agent in Python, one lect
 
 | Folder | What's in it |
 | --- | --- |
-| `00-starter` | The starting point: a chat page and a small server. The agent only repeats what you say.
+| `00-starter` | The starting point: a chat page and a small server. The agent only repeats what you say. |
 | `01-intro-to-agents` | Lecture 1 finished: the server sends your message to a model and returns its reply. |
 | `02-tool-calling` | Lecture 2 finished: the agent has a tool (the date and time). The model asks for it, we run it and send back the result, once. |
 | `03-single-turn-evals` | Lecture 3 finished: evals that check which tools the model picks, and tracing with Laminar. |
 | `04-the-agent-loop` | Lecture 4 finished: the agent loops until the model stops asking for tools, and the page shows the answer as it is written. |
 | `05-multi-turn-evals` | Lecture 5 finished: the agent remembers the conversation, and evals test whole tasks, with a second model as the judge. |
 | `06-file-tools` | Lecture 6 finished: the agent lists, reads and writes real files, but only inside its `workspace/` folder. Unit tests check that it can't get out. |
+| `07-web-search-and-context` | Lecture 7 finished: the agent searches the web and reads pages. Old tool results are cleared and long conversations summarised, to stay inside a token budget. |
+| `08-human-approval` | Lecture 8 finished: the agent can delete files, and asks for permission on the page before it writes or deletes. |
 
 Each folder is a complete project that runs on its own.
 
@@ -20,7 +22,7 @@ Each folder is a complete project that runs on its own.
 
 You need [uv](https://docs.astral.sh/uv/) for the Python server and [Node.js](https://nodejs.org) 22.12 or newer for the chat page.
 
-1. Copy `.env.example` to `.env`, here in the top folder, and paste in your Gemini API key, which you can create in [Google AI Studio](https://aistudio.google.com/apikey). Every lecture folder uses this one file. `00-starter` works without it. From lecture 3 you can also add a [Laminar](https://laminar.sh) project key, to see traces and eval results there. It's optional.
+1. Copy `.env.example` to `.env`, here in the top folder, and paste in your Gemini API key, which you can create in [Google AI Studio](https://aistudio.google.com/apikey). Every lecture folder uses this one file. `00-starter` works without it. From lecture 3 you can also add a [Laminar](https://laminar.sh) project key, to see traces and eval results there. It's optional. From lecture 7, add a [Firecrawl](https://www.firecrawl.dev) key for the web tools.
 2. Install and start a folder:
 
    ```bash
@@ -67,5 +69,5 @@ On Gemini's free tier, `gemini-3.5-flash-lite` allows 15 requests a minute, so t
 Copy the last finished folder without its installed packages, then run `uv sync` and `npm install` in the copy:
 
 ```bash
-rsync -a --exclude node_modules --exclude .venv --exclude __pycache__ --exclude dist 06-file-tools/ 07-your-topic/
+rsync -a --exclude node_modules --exclude .venv --exclude __pycache__ --exclude dist 08-human-approval/ 09-your-topic/
 ```
